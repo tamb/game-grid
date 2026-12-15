@@ -546,6 +546,47 @@ describe('slideZoomOnEdge', () => {
     grid.destroy();
   });
 
+  test('zoomed move onto a short row stays on the painted cell', () => {
+    document.body.innerHTML = '<div id="zoom-jagged-root"></div>';
+    const jagged = [
+      [{ type: 'open' }, { type: 'open' }, { type: 'open' }, { type: 'open' }, { type: 'open' }],
+      [{ type: 'open' }],
+    ];
+    const grid = new GameGrid(
+      {
+        matrix: jagged,
+        state: { activeCoords: [2, 0] },
+      },
+      document.getElementById('zoom-jagged-root')!,
+    );
+    grid.setZoom({ minX: 2, minY: 0, maxX: 4, maxY: 1 });
+    grid.moveDown();
+    expect(grid.getState().activeCoords).toEqual([2, 0]);
+    expect(grid.getZoom()).toEqual({ minX: 2, minY: 0, maxX: 4, maxY: 1 });
+    expect(grid.getActiveCell().type).toBe('open');
+    expect(grid.getActiveCell().current?.getAttribute('data-gamegrid-coords')).toBe('2,0');
+    grid.destroy();
+  });
+
+  test('setZoom aborts when the clamp would land on a missing cell', () => {
+    const onBlock = vi.fn();
+    const jagged = [
+      [{ type: 'open' }, { type: 'open' }, { type: 'open' }, { type: 'open' }, { type: 'open' }],
+      [{ type: 'open' }],
+    ];
+    const grid = new GameGrid({
+      matrix: jagged,
+      options: { callbacks: { onBlock } },
+      state: { activeCoords: [0, 1] },
+    });
+    grid.setZoom({ minX: 2, minY: 0, maxX: 4, maxY: 1 });
+    expect(onBlock).toHaveBeenCalledTimes(1);
+    expect(grid.getZoom()).toBeNull();
+    expect(grid.getState().activeCoords).toEqual([0, 1]);
+    expect(grid.getActiveCell().type).toBe('open');
+    grid.destroy();
+  });
+
   test('manual zoomQuadrant aborts when clamp would land on a barrier', () => {
     const onBlock = vi.fn();
     const grid = new GameGrid({

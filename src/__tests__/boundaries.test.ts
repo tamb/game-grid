@@ -1,5 +1,6 @@
 import { matrix } from '../__mocks__/matrix';
 import GameGrid, { gridEventsEnum } from '../index';
+import type { ICell } from '../interfaces';
 
 describe('boundary and wrap behavior', () => {
   afterEach(() => {
@@ -95,6 +96,23 @@ describe('boundary and wrap behavior', () => {
     });
     grid.moveDown();
     expect(grid.getState().activeCoords).toEqual([0, 1]);
+    grid.destroy();
+  });
+
+  test('a hole in a row blocks the move and the active cell stays readable', () => {
+    document.body.innerHTML = '<div id="root"></div>';
+    const row = [{ type: 'open' }, undefined, { type: 'open' }] as ICell[];
+    const grid = new GameGrid(
+      {
+        matrix: [row],
+        state: { activeCoords: [0, 0] },
+      },
+      document.getElementById('root')!,
+    );
+    grid.moveRight();
+    expect(grid.getState().activeCoords).toEqual([0, 0]);
+    expect(grid.getActiveCell().type).toBe('open');
+    expect(grid.getActiveCell().current?.getAttribute('data-gamegrid-coords')).toBe('0,0');
     grid.destroy();
   });
 });
