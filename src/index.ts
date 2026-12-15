@@ -1680,6 +1680,10 @@ class GameGrid implements IGameGrid {
   }
 
   private isBlockingCell(x: number, y: number): boolean {
+    // A short or sparse row has no cell here. Treating that hole as open lets a
+    // zoom clamp (row length ∩ window is empty) store coordinates nothing can paint,
+    // and the next getActiveCell() throws. Stay put, the same as a barrier.
+    if (this.matrix[y]?.[x] == null) return true;
     const t = this.normalizedCellType(x, y);
     if (this.options.blockOnType?.includes(t)) return true;
     const allow = this.options.moveOnType;
