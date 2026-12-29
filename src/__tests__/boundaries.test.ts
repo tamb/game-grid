@@ -115,4 +115,24 @@ describe('boundary and wrap behavior', () => {
     expect(grid.getActiveCell().current?.getAttribute('data-gamegrid-coords')).toBe('0,0');
     grid.destroy();
   });
+
+  test('a hole in a row blocks moveLeft and moveTo', () => {
+    document.body.innerHTML = '<div id="root"></div>';
+    const row = [{ type: 'open' }, undefined, { type: 'open' }] as ICell[];
+    const grid = new GameGrid(
+      {
+        matrix: [row],
+        state: { activeCoords: [2, 0] },
+      },
+      document.getElementById('root')!,
+    );
+    grid.moveLeft();
+    expect(grid.getState().activeCoords).toEqual([2, 0]);
+    expect(grid.getActiveCell().current?.getAttribute('data-gamegrid-coords')).toBe('2,0');
+
+    grid.moveTo([1, 0]);
+    expect(grid.getState().activeCoords).toEqual([2, 0]);
+    expect(grid.getActiveCell().type).toBe('open');
+    grid.destroy();
+  });
 });

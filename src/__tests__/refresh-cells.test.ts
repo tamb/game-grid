@@ -209,6 +209,33 @@ describe('setCell → refreshCells flow', () => {
     grid.destroy();
   });
 
+  test('refreshCells fills a hole and inserts the painted cell between its neighbors', () => {
+    const row = [{ type: 'open' }, undefined, { type: 'open' }] as ICell[];
+    const grid = new GameGrid({ matrix: [row], state: { activeCoords: [0, 0] } }, mount);
+    expect(
+      [...mount.querySelectorAll('[data-gamegrid-coords]')].map((el) =>
+        el.getAttribute('data-gamegrid-coords'),
+      ),
+    ).toEqual(['0,0', '2,0']);
+
+    grid.refreshCells({ coords: [1, 0], cell: { type: 'open' } });
+
+    expect(
+      [...mount.querySelectorAll('[data-gamegrid-coords]')].map((el) =>
+        el.getAttribute('data-gamegrid-coords'),
+      ),
+    ).toEqual(['0,0', '1,0', '2,0']);
+    expect(
+      mount.querySelector('[data-gamegrid-coords="1,0"]')?.getAttribute('data-gamegrid-cell-type'),
+    ).toBe('open');
+    expect(grid.refs.cells[0][1].current).toBe(mount.querySelector('[data-gamegrid-coords="1,0"]'));
+
+    const filled = mount.querySelector('[data-gamegrid-coords="1,0"]') as HTMLElement;
+    filled.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(grid.getState().activeCoords).toEqual([1, 0]);
+    grid.destroy();
+  });
+
   test('emits CELLS_REFRESHED with an empty list when given no cells', () => {
     const target = new EventTarget();
     const seen: ICellRefresh[][] = [];
